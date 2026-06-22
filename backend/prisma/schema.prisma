@@ -55,18 +55,19 @@ enum UserRole {
 }
 
 model User {
-  id             Int        @id @default(autoincrement())
-  name           String
-  email          String     @unique
-  passwordHash   String
-  role           UserRole
-  department     String?
-  managedJobs    Job[]      @relation("HiringManagerJobs")
-  interviews     Interview[]
-  approvedOffers Offer[]    @relation("OfferApprover")
-  auditLogs      AuditLog[]
-  createdAt      DateTime   @default(now())
-  updatedAt      DateTime   @updatedAt
+  id              Int                      @id @default(autoincrement())
+  name            String
+  email           String                   @unique
+  passwordHash    String
+  role            UserRole
+  department      String?
+  managedJobs     Job[]                    @relation("HiringManagerJobs")
+  interviews      Interview[]
+  availabilities  InterviewerAvailability[]
+  approvedOffers  Offer[]                  @relation("OfferApprover")
+  auditLogs       AuditLog[]
+  createdAt       DateTime                 @default(now())
+  updatedAt       DateTime                 @updatedAt
 }
 
 model Job {
@@ -111,6 +112,28 @@ model Resume {
   candidate   Candidate    @relation(fields: [candidateId], references: [id])
   job         Job          @relation(fields: [jobId], references: [id])
   interviews  Interview[]
+}
+
+enum AvailabilityRepeatType {
+  NONE
+  DAILY
+  WEEKLY
+}
+
+model InterviewerAvailability {
+  id           Int                    @id @default(autoincrement())
+  interviewerId Int
+  interviewer  User                   @relation(fields: [interviewerId], references: [id])
+  startAt      DateTime
+  endAt        DateTime
+  repeatType   AvailabilityRepeatType @default(NONE)
+  repeatEndAt  DateTime?
+  note         String?
+  createdAt    DateTime               @default(now())
+  updatedAt    DateTime               @updatedAt
+
+  @@index([interviewerId])
+  @@index([startAt])
 }
 
 model Interview {
